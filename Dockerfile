@@ -1,28 +1,45 @@
-# Development Dockerfile for Next.js application
-FROM node:20-alpine
+# --- Base Build Stage ---
+FROM node:20-alpine AS builder
 
-# Install dependencies needed for native modules
+# Install required packages
 RUN apk add --no-cache libc6-compat python3 make g++
 
 WORKDIR /app
 
-# Copy package files
+# Copy package files first (for caching)
 COPY package*.json ./
 
-# Install all dependencies (including dev dependencies)
+# Install all dependencies (including dev)
 RUN npm install
 
-# Copy application files
+# Copy the rest of the app
 COPY . .
 
-# Generate Prisma Client
+# Generate Prisma client
 RUN npx prisma generate
 
-# Create logs directory
-RUN mkdir -p logs
+# Build the Next.js app
+RUN npm run build
 
-# Expose the development port
+
+# --- Production Stage ---
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+# Only copy needed files from builder
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/logs ./logs
+
+# Set NODE_ENV to production
+ENV NODE_ENV=production
+
+# Expose the app port
 EXPOSE 3000
 
-# Start the development server
-CMD ["npm", "run", "dev"]
+# Start the app
+CMD ["npm", "run", "start"]

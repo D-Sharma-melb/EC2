@@ -1,0 +1,29 @@
+Court Room or Escape Room
+Create a Timer
+Create the appropriate icons/buttons 
+Have the appropriate game play
+Output is operational
+Allow the user to generate multiple options
+
+GitHub Screenshot is needed to demonstrate your work.
+Maximum score7
+
+Dockerize
+App runs in a Docker container.
+Maximum score3
+
+APIs CRUD and Database
+Create a Database Schema
+Create CRUD APIs that access the Schema
+Maximum score8
+
+Instrument your app
+Add Instrumentation to your app
+Video should demonstrate your Playwright two tests
+Lighthouse Report
+JMeter Report
+Video should include some discussion 
+Maximum score5
+
+Deploy on Cloud
+Deploy on the Cloud
